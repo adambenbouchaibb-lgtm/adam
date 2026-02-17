@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>أين هو؟</title>
+<style>
+  body { font-family: Arial; text-align: center; margin-top: 50px; }
+  button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>اضغط على الاسم باش تشوف الموقع</h1>
+
+<button onclick="showLocation('Adam')">آدم</button>
+<button onclick="showLocation('Fatima')">فاطمة</button>
+<button onclick="showLocation('Sara')">سارة</button>
+
+<div id="mapResult" style="margin-top:20px; font-size:18px;"></div>
+
+<script>
+  // هنا نقدروا نديرو GPS أو مكان محدد لكل شخص
+  const users = {
+    "Adam": { lat: 33.5731, lon: -7.5898 },      // مثال: الدار البيضاء
+    "Fatima": { lat: 34.0209, lon: -6.8416 },    // مثال: الرباط
+    "Sara": { lat: 31.6295, lon: -7.9811 }       // مثال: مراكش
+  };
+
+  function showLocation(name) {
+    if(users[name]) {
+      const lat = users[name].lat;
+      const lon = users[name].lon;
+      // نقدر نفتح Google Maps مباشرة
+      const mapUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+      window.open(mapUrl, '_blank');
+      document.getElementById('mapResult').innerHTML = 
+        `الموقع ديال ${name}: Latitude ${lat}, Longitude ${lon}`;
+    } else {
+      document.getElementById('mapResult').innerHTML = "ماعرفناش الموقع ديال هاد الشخص";
+    }
+  }
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+  <title>التقاط صورة عند الضغط على اسم</title>
+  <style>
+    video, canvas {
+      border: 1px solid black;
+      display: block;
+      margin-bottom: 10px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>اضغط على الزر لالتقاط صورة</h2>
+  
+  <!-- أزرار أسماء -->
+  <button class="capture-btn" data-name="Adam">آدم</button>
+  <button class="capture-btn" data-name="Sarah">سارة</button>
+  
+  <!-- فيديو الكاميرا -->
+  <video id="video" width="320" height="240" autoplay></video>
+  
+  <!-- مكان عرض الصورة -->
+  <canvas id="canvas" width="320" height="240"></canvas>
+  
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+    const buttons = document.querySelectorAll('.capture-btn');
+
+    // تشغيل الكاميرا
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => { console.error("لا يمكن الوصول للكاميرا:", err); });
+
+    // لكل زر
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.name; // الاسم المرتبط بالزر
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        alert(`تم التقاط صورة لك: ${name}`);
+      });
+    });
+  </script>
+</body>
+</html>
